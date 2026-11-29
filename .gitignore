@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+backend/inapp.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.vercel/

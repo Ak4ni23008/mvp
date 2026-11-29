@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta charset="utf-8"><title>City Library Portal</title></head><body style="font:16px system-ui;max-width:600px;margin:40px auto">
+<h1>City Library Portal</h1><p>A different app embedding the same SDK with its own appearance, context and actions. (Reuses the demo tenant; add a second tenant row for true multi-tenant testing — see README.)</p>
+<button data-inapp-id="renew-btn">Renew books</button>
+<script src="/sdk/inapp-ai.js"></script><script>
+inAppAI.init({appId:"college-demo",apiKey:"demo-key",apiUrl:location.origin,appearance:{name:"Library Helper",color:"#0d9488"},
+ contextProvider:()=>({application_id:"library-demo",page_id:"home",user_role:"member",page_content:document.body.innerText}),
+ actions:{navigate:{description:"Navigate",schema:{required:["page"],properties:{page:{type:"string"}}},handler:a=>"noop"}}});
+</script></body></html>

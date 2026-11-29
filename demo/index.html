@@ -1,0 +1,44 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mysuru Institute of Technology</title>
+<style>body{font:16px system-ui;margin:0;color:#1f2937}header{background:#0f172a;color:#fff;padding:12px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}header b{margin-right:16px}
+nav a{color:#cbd5e1;padding:6px 10px;border-radius:6px;cursor:pointer;display:inline-block}nav a.on,nav a:hover{background:#334155;color:#fff}main{max-width:860px;margin:auto;padding:24px}
+section{display:none}section.on{display:block}input,select{padding:9px;margin:4px 0;border:1px solid #cbd5e1;border-radius:8px;width:100%;box-sizing:border-box}button.c{background:#4f46e5;color:#fff;cursor:pointer;border:0;border-radius:8px;padding:9px 18px}
+.card{border:1px solid #e5e7eb;border-radius:12px;padding:16px;margin:10px 0}</style></head><body>
+<header><b>🎓 Mysuru Institute of Technology</b><nav id="nav"></nav></header><main>
+<section data-p="home"><h1>Welcome</h1><p>Autonomous engineering college since 1998.</p><button class="c" onclick="go('admissions')">Apply now</button></section>
+<section data-p="admissions"><h1>Admissions</h1><p>Admissions are open for B.E. programmes. Last date: 30 June.</p>
+<form class="card" data-inapp-id="admission-form" onsubmit="event.preventDefault();alert('Demo only: application submitted')"><h3>Application form</h3>
+<input id="af-name" placeholder="Full name" required><input id="af-email" type="email" placeholder="Email" required>
+<select id="af-program"><option>ECE</option><option>CSE</option><option>EEE</option></select><button class="c" data-inapp-id="admission-submit">Submit</button></form></section>
+<section data-p="courses"><h1>Courses</h1><input data-inapp-id="course-search" id="cs" placeholder="Search courses…" oninput="filt(this.value)">
+<div class="card course">ECE — Electronics &amp; Communication</div><div class="card course">CSE — Computer Science</div><div class="card course">EEE — Electrical &amp; Electronics</div></section>
+<section data-p="fees"><h1>Fees</h1><div class="card" data-inapp-id="fee-table">Per-year tuition: CSE ₹1,60,000 · ECE ₹1,40,000 · EEE ₹1,25,000</div></section>
+<section data-p="scholarships"><h1>Scholarships</h1><p>Merit, need-based and sports scholarships.</p>
+<form class="card" data-inapp-id="scholarship-form" onsubmit="event.preventDefault();alert('Demo only: scholarship request submitted')"><h3>Scholarship form</h3><input id="sf-name" placeholder="Full name" required><input id="sf-type" placeholder="Scholarship type"><button class="c">Submit</button></form></section>
+<section data-p="examination"><h1>Examination</h1><p>Schedules, hall tickets and revaluation.</p></section>
+<section data-p="placements"><h1>Placements</h1><p>Highest ₹32 LPA · 85% placed.</p></section>
+<section data-p="faculty"><h1>Faculty</h1><p>Meet our departments.</p></section>
+<section data-p="contact"><h1>Contact</h1><p>admissions@college.example</p></section></main>
+<script src="/sdk/inapp-ai.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const pages=["home","admissions","courses","fees","scholarships","examination","placements","faculty","contact"];
+$("nav").innerHTML=pages.map(p=>`<a data-inapp-id="nav-${p}" onclick="go('${p}')" data-n="${p}">${p[0].toUpperCase()+p.slice(1)}</a>`).join("");
+function go(p){if(!pages.includes(p))throw new Error("Unknown page");location.hash=p}
+function show(){const p=pages.includes(location.hash.slice(1))?location.hash.slice(1):"home";
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.dataset.p==p));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.n==p));
+ document.title=p[0].toUpperCase()+p.slice(1)+" | Mysuru Institute of Technology"}
+addEventListener("hashchange",show);show();
+function filt(v){document.querySelectorAll(".course").forEach(c=>c.style.display=c.textContent.toLowerCase().includes(v.toLowerCase())?"":"none")}
+const page=()=>location.hash.slice(1)||"home";
+inAppAI.init({appId:"college-demo",apiKey:"demo-key",apiUrl:location.origin,
+ contextProvider:()=>({application_id:"college-demo",page_id:page(),user_role:"visitor",
+  page_content:document.querySelector("section.on").innerText.slice(0,1500),
+  context:{available_programs:["ECE","CSE","EEE"],application_status:null}}),
+ actions:{
+  navigate:{description:"Navigate to a site page",schema:{required:["page"],properties:{page:{type:"string",enum:pages}}},handler:a=>{go(a.page);return"Navigated to "+a.page}},
+  open_form:{description:"Open and highlight a form: admission-form or scholarship-form",schema:{required:["form_id"],properties:{form_id:{type:"string",enum:["admission-form","scholarship-form"]}}},
+   handler:a=>{go(a.form_id=="admission-form"?"admissions":"scholarships");setTimeout(()=>inAppAI.highlight(a.form_id),150);return"Opened "+a.form_id}},
+  search_course:{description:"Search the courses list",schema:{required:["query"],properties:{query:{type:"string"}}},handler:a=>{go("courses");setTimeout(()=>{$("cs").value=a.query;filt(a.query)},100);return"Searched "+a.query}},
+  fill_demo_form:{description:"Fill the admission form with user-provided name/email/program (does not submit)",confirm:true,schema:{required:["name"],properties:{name:{type:"string"},email:{type:"string"},program:{type:"string",enum:["ECE","CSE","EEE"]}}},
+   handler:a=>{go("admissions");setTimeout(()=>{$("af-name").value=a.name;if(a.email)$("af-email").value=a.email;if(a.program)$("af-program").value=a.program;inAppAI.highlight("admission-form")},150);return"Form filled (not submitted)"}}}});
+</script></body></html>
